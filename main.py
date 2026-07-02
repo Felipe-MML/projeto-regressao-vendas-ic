@@ -1,3 +1,5 @@
+import json
+
 from flask import Flask, request, jsonify
 from src.preprocessing.preprocessor import DataPreprocessor
 from flasgger import Swagger
@@ -15,9 +17,12 @@ logger = logging.getLogger(__name__)
 app = Flask(__name__)
 swagger = Swagger(app)
 
+with open('metrics/model_comparison.json', 'r') as f:
+    results = json.load(f)
+
 MODELS_DIR = "models_saved"
 PREPROCESSOR_PATH = os.path.join(MODELS_DIR, "preprocessor.pkl")
-BEST_MODEL_NAME = "xgboost"
+BEST_MODEL_NAME = max(results, key=lambda x: results[x]["r2"])
 BEST_MODEL_PATH = os.path.join(MODELS_DIR, f"{BEST_MODEL_NAME}.pkl")
 
 loaded_model = None
