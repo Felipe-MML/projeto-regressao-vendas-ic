@@ -18,6 +18,9 @@ import logging
 import joblib
 from pathlib import Path
 from typing import Dict, Tuple, Any
+from src.ingestion.data_loader import load_all_data
+from src.features.feature_engineering import engineer_all_features
+from src.preprocessing.preprocessor import DataPreprocessor
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -280,11 +283,14 @@ def train_pipeline(X_train: pd.DataFrame, y_train: pd.Series) -> Tuple[Dict, Dic
 
 if __name__ == "__main__":
     try:
-        from src.preprocessing.preprocessor import preprocess_pipeline
-        from src.ingestion.data_loader import load_all_data
-        
         df = load_all_data()
-        X_train, X_test, y_train, y_test = preprocess_pipeline(df)
+        df_engineered = engineer_all_features(df)
+        
+        preprocessor = DataPreprocessor()
+        X, y = preprocessor.preprocess(df_engineered)
+        X_train, X_test, y_train, y_test = preprocessor.train_test_split_data(X, y)
+        preprocessor.save_preprocessor()
+        
         models, scores = train_pipeline(X_train, y_train)
         print("✓ Treinamento concluído com sucesso!")
     except Exception as e:
